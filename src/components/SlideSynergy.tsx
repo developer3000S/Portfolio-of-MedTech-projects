@@ -61,7 +61,7 @@ export function SlideSynergy({ projects, onOpenProject }: SlideSynergyProps) {
             if (!project) return null;
             return (
               <li
-                key={`${scenario.id}-${step.projectId}`}
+                key={`${scenario.id}-${idx}-${step.projectId}`}
                 className="flex flex-col justify-between gap-5 border border-[#DCE2EA] bg-white p-5"
               >
                 <div>
