@@ -4,9 +4,11 @@ import {
   PRIORITY_LABELS,
   VERIFICATION_LABELS,
 } from '../data/projects';
+import { PROJECT_GALLERIES } from '../data/screenshots';
 import { ProjectRecord } from '../types';
 import { ProjectDiagram } from './ProjectDiagram';
 import { SafeImage } from './SafeImage';
+import { ScreenshotShowcase } from './ScreenshotShowcase';
 
 interface SlideProjectDetailProps {
   project: ProjectRecord;
@@ -34,9 +36,11 @@ export function SlideProjectDetail({
     .map((id) => allProjects.find((p) => p.id === id))
     .filter((p): p is ProjectRecord => Boolean(p));
 
+  const gallery = PROJECT_GALLERIES[project.id];
+
   return (
-    <section className="slide-enter mx-auto flex w-full max-w-[1240px] flex-col gap-8 py-2 md:py-4">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2EA] pb-6">
+    <section className="slide-enter mx-auto flex w-full max-w-[1240px] flex-col gap-6 py-2 md:py-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2EA] pb-5">
         <div className="min-w-0 max-w-3xl">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#64748B]">
             <span className="font-mono tabular-nums">{slideNumber}</span>
@@ -48,6 +52,14 @@ export function SlideProjectDetail({
             </span>
             <span aria-hidden="true">·</span>
             <span>{PRIORITY_LABELS[project.priority]}</span>
+            {gallery && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums text-[#3F4B5F]">
+                  {gallery.screenshots.length} экранов
+                </span>
+              </>
+            )}
             {project.isUserEdited && (
               <>
                 <span aria-hidden="true">·</span>
@@ -56,10 +68,10 @@ export function SlideProjectDetail({
             )}
           </div>
 
-          <h2 className="mt-3 break-words font-display text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-tight tracking-[-0.02em] text-[#0F172A]">
+          <h2 className="mt-2.5 break-words font-display text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-tight tracking-[-0.02em] text-[#0F172A]">
             {project.name}
           </h2>
-          <p className="mt-2.5 text-base leading-relaxed text-[#3F4B5F]">{project.role}</p>
+          <p className="mt-2 text-base leading-relaxed text-[#3F4B5F]">{project.role}</p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -85,22 +97,67 @@ export function SlideProjectDetail({
         </div>
       </div>
 
+      {gallery && (
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <ScreenshotShowcase projectName={project.name} gallery={gallery} />
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 lg:col-span-4">
+            <div className="overflow-hidden border border-[#DCE2EA] bg-white">
+              <div className="border-b border-[#DCE2EA] px-4 py-2.5">
+                <p className="font-mono text-xs font-medium text-[#64748B]">
+                  Архитектура потока данных
+                </p>
+              </div>
+              <div className="aspect-[420/220] w-full bg-[#F0F3F7]">
+                <ProjectDiagram project={project} />
+              </div>
+            </div>
+
+            <div className="flex flex-1 flex-col justify-between gap-4 border border-[#DCE2EA] bg-white p-4 text-sm">
+              <div>
+                <p className="text-xs text-[#64748B]">Целевая аудитория</p>
+                <p className="mt-1 leading-relaxed text-[#0F172A]">{project.targetUsers}</p>
+              </div>
+              {related.length > 0 && (
+                <div className="border-t border-[#DCE2EA] pt-3">
+                  <p className="text-[11px] text-[#64748B]">Связанные проекты</p>
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+                    {related.map((rel) => (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        onClick={() => onJumpToProject(rel.id)}
+                        className="font-mono text-xs font-medium text-[#1D4ED8] underline-offset-4 hover:underline"
+                      >
+                        {rel.shortTitle}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
           <div className="grid grid-cols-1 gap-6 border border-[#DCE2EA] bg-white p-6 md:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <h3 className="font-mono text-xs font-medium text-[#0F766E]">
                 01. Подтверждённый контекст
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#0F172A]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#0F172A] [overflow-wrap:anywhere]">
                 {project.confirmedContext}
               </p>
             </div>
-            <div className="border-t border-[#DCE2EA] pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <div className="min-w-0 border-t border-[#DCE2EA] pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
               <h3 className="font-mono text-xs font-medium text-[#64748B]">
                 02. Открытые зоны / границы
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#3F4B5F]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#3F4B5F] [overflow-wrap:anywhere]">
                 {project.inferredScope}
               </p>
             </div>
@@ -170,36 +227,30 @@ export function SlideProjectDetail({
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
-          <div className="overflow-hidden border border-[#DCE2EA] bg-white">
-            {project.imagePath ? (
-              <SafeImage
-                src={project.imagePath}
-                alt={project.imageAlt ?? project.name}
-                className="aspect-[4/3] w-full object-cover"
-                fallbackTitle={project.name}
-              />
-            ) : (
-              <div className="aspect-[420/220] w-full bg-[#F0F3F7]">
-                <ProjectDiagram project={project} />
-              </div>
-            )}
-            {project.imagePath && (
-              <div className="border-t border-[#DCE2EA] bg-[#F0F3F7] p-3">
-                <p className="mb-2 px-1 font-mono text-[11px] text-[#64748B]">
-                  Концептуальная схема потока
-                </p>
-                <div className="aspect-[420/220] w-full overflow-hidden border border-[#DCE2EA] bg-[#F0F3F7]">
+          {!gallery && (
+            <div className="overflow-hidden border border-[#DCE2EA] bg-white">
+              {project.imagePath ? (
+                <SafeImage
+                  src={project.imagePath}
+                  alt={project.imageAlt ?? project.name}
+                  className="aspect-[4/3] w-full object-cover"
+                  fallbackTitle={project.name}
+                />
+              ) : (
+                <div className="aspect-[420/220] w-full bg-[#F0F3F7]">
                   <ProjectDiagram project={project} />
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           <dl className="divide-y divide-[#DCE2EA] border border-[#DCE2EA] bg-white px-5 text-sm">
-            <div className="py-3.5">
-              <dt className="text-xs text-[#64748B]">Целевая аудитория</dt>
-              <dd className="mt-1 text-[#0F172A]">{project.targetUsers}</dd>
-            </div>
+            {!gallery && (
+              <div className="py-3.5">
+                <dt className="text-xs text-[#64748B]">Целевая аудитория</dt>
+                <dd className="mt-1 text-[#0F172A]">{project.targetUsers}</dd>
+              </div>
+            )}
             <div className="py-3.5">
               <dt className="text-xs text-[#64748B]">
                 {project.verificationLevel === 'confirmed'
@@ -231,7 +282,7 @@ export function SlideProjectDetail({
             )}
           </dl>
 
-          {related.length > 0 && (
+          {!gallery && related.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#64748B]">
               <span>Связанные проекты:</span>
               {related.map((rel) => (

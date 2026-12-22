@@ -39,7 +39,7 @@ export interface ProjectRecord {
   presenterNotes: string;
   imagePath?: string;
   imageAlt?: string;
-  diagramType: 'qc-funnel' | 'assistant-bridge' | 'evogen-curves' | 'qwanthorus-node' | 'drug-matrix' | 'triage-flow' | 'form-pipeline';
+  diagramType: 'qc-funnel' | 'qms-sla' | 'assistant-bridge' | 'evogen-curves' | 'qwanthorus-node' | 'drug-matrix' | 'triage-flow' | 'form-pipeline' | 'deid-vault';
   isUserEdited?: boolean;
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DOMAIN_LABELS, VERIFICATION_LABELS } from '../data/projects';
+import { PROJECT_GALLERIES } from '../data/screenshots';
 import { ProjectDomain, ProjectRecord, SlideDefinition } from '../types';
 
 interface OverviewGridProps {
@@ -75,45 +76,71 @@ export function OverviewGrid({
           const isCurrent = slide.index === activeSlideIndex;
           const project = slide.projectId ? byId.get(slide.projectId) : undefined;
           const displayNum = String(slide.index + 1).padStart(2, '0');
+          const gallery = slide.projectId ? PROJECT_GALLERIES[slide.projectId] : undefined;
+          const leadShot = gallery?.screenshots[0];
 
           return (
             <button
               key={slide.id}
               type="button"
               onClick={() => onSelectSlide(slide.index)}
-              className={`group flex min-h-[164px] flex-col justify-between border p-5 text-left transition-colors ${
+              className={`group flex min-h-[164px] flex-col justify-between overflow-hidden border text-left transition-colors ${
                 isCurrent
                   ? 'border-[#1D4ED8] bg-[#EFF6FF]/45'
                   : 'border-[#DCE2EA] bg-white hover:border-[#0F172A]'
               }`}
             >
               <div>
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
-                  <span className="font-mono tabular-nums">{displayNum}</span>
-                  <span>
-                    {project
-                      ? VERIFICATION_LABELS[project.verificationLevel]
-                      : slide.kind === 'cover'
-                        ? 'Титульный'
-                        : slide.kind === 'ecosystem'
-                          ? 'Архитектура'
-                          : slide.kind === 'comparison'
-                            ? 'Таблица'
-                            : slide.kind === 'synergy'
-                              ? 'Сценарии'
-                              : 'План'}
-                  </span>
+                {leadShot && gallery && (
+                  <div
+                    className={`aspect-[16/8.6] w-full overflow-hidden border-b border-[#DCE2EA] ${
+                      gallery.surface === 'dark' ? 'bg-[#0B1220]' : 'bg-[#EEF2F6]'
+                    }`}
+                  >
+                    <img
+                      src={leadShot.src}
+                      alt={`${slide.title} — ${leadShot.caption}`}
+                      loading="lazy"
+                      className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.03] ${
+                        gallery.orientation === 'portrait'
+                          ? 'object-contain py-1.5'
+                          : 'object-cover object-top'
+                      }`}
+                    />
+                  </div>
+                )}
+
+                <div className="p-4 pb-0">
+                  <div className="flex items-center justify-between text-xs text-[#64748B]">
+                    <span className="font-mono tabular-nums">{displayNum}</span>
+                    <span>
+                      {project
+                        ? VERIFICATION_LABELS[project.verificationLevel]
+                        : slide.kind === 'cover'
+                          ? 'Титульный'
+                          : slide.kind === 'ecosystem'
+                            ? 'Архитектура'
+                            : slide.kind === 'comparison'
+                              ? 'Таблица'
+                              : slide.kind === 'synergy'
+                                ? 'Сценарии'
+                                : 'План'}
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 font-display text-lg font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8]">
+                    {slide.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
+                    {slide.subtitle}
+                  </p>
                 </div>
-                <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8]">
-                  {slide.title}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
-                  {slide.subtitle}
-                </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#DCE2EA] pt-2.5 text-[11px] text-[#64748B]">
-                <span>{project ? DOMAIN_LABELS[project.domain] : 'Весь портфель'}</span>
+              <div className="mx-4 mb-4 mt-3.5 flex items-center justify-between border-t border-[#DCE2EA] pt-2.5 text-[11px] text-[#64748B]">
+                <span>
+                  {project ? DOMAIN_LABELS[project.domain] : 'Весь портфель'}
+                  {gallery ? ` · ${gallery.screenshots.length} экр.` : ''}
+                </span>
                 {isCurrent && <span className="font-medium text-[#1D4ED8]">Текущий</span>}
               </div>
             </button>

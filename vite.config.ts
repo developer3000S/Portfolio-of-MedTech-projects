@@ -27,6 +27,64 @@ export default defineConfig(() => {
           }
         },
       },
+      // Serves workspace /img screenshots in dev and copies them to dist/img
+      // on build (skipping .DS_Store and ._* metadata files).
+      {
+        name: 'serve-and-copy-project-img',
+        configureServer(server): void {
+          const imgRoot = path.resolve(__dirname, 'img');
+          const mimeTypes: Record<string, string> = {
+            '.png': 'image/png',
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.webp': 'image/webp',
+          };
+          server.middlewares.use('/img', (req, res, next) => {
+            const rawUrl = (req.url ?? '').split('?')[0];
+            if (!rawUrl) {
+              next();
+              return;
+            }
+            const decoded = decodeURIComponent(rawUrl);
+            const resolved = path.resolve(imgRoot, `.${decoded}`);
+            const base = path.basename(resolved);
+            if (
+              !resolved.startsWith(`${imgRoot}${path.sep}`) ||
+              base === '.DS_Store' ||
+              base.startsWith('._')
+            ) {
+              next();
+              return;
+            }
+            if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+              next();
+              return;
+            }
+            const ext = path.extname(resolved).toLowerCase();
+            res.setHeader('Content-Type', mimeTypes[ext] ?? 'application/octet-stream');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            fs.createReadStream(resolved).pipe(res);
+          });
+        },
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const srcImg = path.resolve(__dirname, 'img');
+          const distImg = path.resolve(distDir, 'img');
+          if (fs.existsSync(distDir) && fs.existsSync(srcImg)) {
+            fs.cpSync(srcImg, distImg, {
+              recursive: true,
+              force: true,
+              filter: (src) => {
+                const base = path.basename(src);
+                return base !== '.DS_Store' && !base.startsWith('._');
+              },
+            });
+          }
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.

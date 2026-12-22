@@ -257,5 +257,77 @@ export function ProjectDiagram({ project }: ProjectDiagramProps) {
           </text>
         </svg>
       );
+    case 'qms-sla':
+      return (
+        <svg viewBox="0 0 420 220" className="h-full w-full" role="img" aria-label="Архитектура QMS-AS-RUE (АС РНС): регистрация НС и Near-miss с голосовым вводом и PWA, SLA Core, RCA/CAPA, тепловая карта D3.js и экспорт DOCX/XLSX">
+          <rect x="0" y="0" width="420" height="220" fill="#F0F3F7" />
+          <text x="20" y="25" fill="#0F172A" fontFamily="IBM Plex Mono" fontSize="9.1" fontWeight="600">
+            QMS-AS-RUE · АС РНС · Суворовская ЦРБ
+          </text>
+
+          <rect x="20" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.1" />
+          <text x="79" y="58" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">Регистрация</text>
+          <text x="79" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.2">Прил. №7 · №16</text>
+          <text x="79" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.1">Near-miss / НС</text>
+          <rect x="28" y="106" width="102" height="28" rx="3" fill="#F0F3F7" stroke="#CBD5E1" />
+          <text x="79" y="123.5" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Mono" fontSize="7.9">Голос · PWA Cache</text>
+
+          <rect x="151" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.4" />
+          <text x="210" y="58" textAnchor="middle" fill="#1D4ED8" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">SLA Core</text>
+          <text x="210" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.2">H+2ч · H+24ч (РЗН)</text>
+          <text x="210" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.1">H+3д · H+30д Акт</text>
+          <rect x="159" y="106" width="102" height="28" rx="3" fill="#EFF6FF" stroke="#93C5FD" />
+          <text x="210" y="123.5" textAnchor="middle" fill="#1D4ED8" fontFamily="IBM Plex Mono" fontSize="7.7">Red Flags · сокрыт.</text>
+
+          <rect x="282" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.1" />
+          <text x="341" y="58" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">RCA / CAPA</text>
+          <text x="341" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.2">5 Почему · Исикава</text>
+          <text x="341" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.1">5 уровней CAPA</text>
+          <rect x="290" y="106" width="102" height="28" rx="3" fill="#F0F3F7" stroke="#CBD5E1" />
+          <text x="341" y="123.5" textAnchor="middle" fill="#0F766E" fontFamily="IBM Plex Mono" fontSize="7.9">D3.js · NCC MERP</text>
+
+          <path d="M79 150 V163 M210 150 V163 M341 150 V163 M79 163 H341" fill="none" stroke="#1D4ED8" strokeWidth="1.2" />
+          <rect x="20" y="169" width="380" height="34" rx="4" fill="#0F172A" />
+          <text x="210" y="190" textAnchor="middle" fill="#F8FAFC" fontFamily="IBM Plex Mono" fontSize="8.4">
+            323-ФЗ · 785н · 203н · 152-ФЗ · DOCX / XLSX / CSV
+          </text>
+        </svg>
+      );
+    case 'deid-vault':
+      return (
+        <svg viewBox="0 0 420 220" className="h-full w-full" role="img" aria-label="Архитектура MedicalFreeData: локальный разбор форматов и OCR rus+eng, маскировка и псевдонимизация по 152-ФЗ/323-ФЗ, очистка метаданных и шифрование AES-256-GCM (.medenc и .medmap)">
+          <rect x="0" y="0" width="420" height="220" fill="#F0F3F7" />
+          <text x="20" y="25" fill="#0F172A" fontFamily="IBM Plex Mono" fontSize="9.1" fontWeight="600">
+            MedicalFreeData · Локально в браузере (152/323-ФЗ)
+          </text>
+
+          <rect x="20" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.1" />
+          <text x="79" y="58" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">Вход и OCR</text>
+          <text x="79" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.0">DOCX · XLSX · ODT</text>
+          <text x="79" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.0">PDF · RTF · Сканы</text>
+          <rect x="28" y="106" width="102" height="28" rx="3" fill="#F0F3F7" stroke="#CBD5E1" />
+          <text x="79" y="123.5" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Mono" fontSize="7.7">tesseract rus+eng</text>
+
+          <rect x="151" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.4" />
+          <text x="210" y="58" textAnchor="middle" fill="#1D4ED8" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">Обезличивание</text>
+          <text x="210" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.0">Маска · █ · Псевдон.</text>
+          <text x="210" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.0">Ретушь · Метаданные</text>
+          <rect x="159" y="106" width="102" height="28" rx="3" fill="#EFF6FF" stroke="#93C5FD" />
+          <text x="210" y="123.5" textAnchor="middle" fill="#1D4ED8" fontFamily="IBM Plex Mono" fontSize="7.8">Риск 0–100 · SHA</text>
+
+          <rect x="282" y="38" width="118" height="112" rx="4" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.1" />
+          <text x="341" y="58" textAnchor="middle" fill="#0F172A" fontFamily="IBM Plex Sans" fontSize="10.4" fontWeight="600">Криптоархив</text>
+          <text x="341" y="75" textAnchor="middle" fill="#3F4B5F" fontFamily="IBM Plex Mono" fontSize="8.0">AES-256-GCM</text>
+          <text x="341" y="91" textAnchor="middle" fill="#64748B" fontFamily="IBM Plex Mono" fontSize="8.0">PBKDF2 · 100k</text>
+          <rect x="290" y="106" width="102" height="28" rx="3" fill="#F0F3F7" stroke="#CBD5E1" />
+          <text x="341" y="123.5" textAnchor="middle" fill="#0F766E" fontFamily="IBM Plex Mono" fontSize="7.9">.medenc · .medmap</text>
+
+          <path d="M79 150 V163 M210 150 V163 M341 150 V163 M79 163 H341" fill="none" stroke="#1D4ED8" strokeWidth="1.2" />
+          <rect x="20" y="169" width="380" height="34" rx="4" fill="#0F172A" />
+          <text x="210" y="190" textAnchor="middle" fill="#F8FAFC" fontFamily="IBM Plex Mono" fontSize="8.2">
+            ZIP · Отчёт HTML/CSV/JSON · /api/analyze (store: false)
+          </text>
+        </svg>
+      );
   }
 }

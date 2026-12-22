@@ -8,7 +8,7 @@ import {
   VerificationLevel,
 } from '../types';
 
-export const STORAGE_KEY = 'medtech_portfolio_presentation_v11';
+export const STORAGE_KEY = 'medtech_portfolio_presentation_v13';
 
 const VERIFICATION_RANK: Record<VerificationLevel, number> = {
   confirmed: 1,

@@ -9,20 +9,24 @@ interface EcosystemMapProps {
 }
 
 const NODE_POSITIONS: Record<string, { x: number; y: number; w: number; h: number }> = {
-  'anfisa-qc': { x: 48, y: 80, w: 164, h: 64 },
-  'evogen-analytics': { x: 48, y: 204, w: 164, h: 64 },
-  'anfisa-medical-assistant': { x: 288, y: 80, w: 184, h: 64 },
-  'medassist-ai': { x: 288, y: 204, w: 184, h: 64 },
-  drugchecker: { x: 548, y: 142, w: 160, h: 64 },
-  'form-filling-tool': { x: 760, y: 80, w: 152, h: 64 },
-  qwanthorus: { x: 760, y: 204, w: 152, h: 64 },
+  'anfisa-qc': { x: 40, y: 58, w: 172, h: 64 },
+  'qms-as-rue': { x: 40, y: 148, w: 172, h: 64 },
+  'evogen-analytics': { x: 40, y: 238, w: 172, h: 64 },
+  'anfisa-medical-assistant': { x: 282, y: 92, w: 184, h: 64 },
+  'medassist-ai': { x: 282, y: 204, w: 184, h: 64 },
+  drugchecker: { x: 536, y: 148, w: 158, h: 64 },
+  'medical-free-data': { x: 752, y: 58, w: 168, h: 64 },
+  'form-filling-tool': { x: 752, y: 148, w: 168, h: 64 },
+  qwanthorus: { x: 752, y: 238, w: 168, h: 64 },
 };
 
 const EDGES: { from: string; to: string; label?: string; dashed?: boolean }[] = [
+  { from: 'anfisa-qc', to: 'qms-as-rue', label: 'КЭР / ВКК' },
   { from: 'anfisa-qc', to: 'anfisa-medical-assistant', label: 'FHIR / Протоколы' },
-  { from: 'anfisa-qc', to: 'evogen-analytics', dashed: true },
+  { from: 'qms-as-rue', to: 'anfisa-medical-assistant', dashed: true },
   { from: 'anfisa-medical-assistant', to: 'drugchecker', dashed: true },
   { from: 'medassist-ai', to: 'drugchecker', dashed: true },
+  { from: 'drugchecker', to: 'medical-free-data', dashed: true },
   { from: 'anfisa-medical-assistant', to: 'form-filling-tool', dashed: true },
   { from: 'evogen-analytics', to: 'qwanthorus', dashed: true },
 ];
@@ -43,22 +47,22 @@ export function EcosystemMap({ projects, onOpenProjectSlide }: EcosystemMapProps
 
         <div className="overflow-x-auto">
           <svg
-            viewBox="0 0 960 320"
+            viewBox="0 0 960 330"
             className="h-auto w-full min-w-[680px]"
             role="img"
-            aria-label="Архитектурная карта семи проектов портфеля"
+            aria-label="Архитектурная карта девяти проектов портфеля"
           >
             <g className="text-[10px]" fontFamily="IBM Plex Mono" fill="#64748B">
-              <text x="130" y="34" textAnchor="middle">01. Экспертиза и аналитика</text>
-              <text x="380" y="34" textAnchor="middle">02. Клинический ИИ</text>
-              <text x="628" y="34" textAnchor="middle">03. Фармакобезопасность</text>
-              <text x="836" y="34" textAnchor="middle">04. Утилиты и R&amp;D</text>
+              <text x="126" y="34" textAnchor="middle">01. Экспертиза и аналитика</text>
+              <text x="374" y="34" textAnchor="middle">02. Клинический ИИ</text>
+              <text x="615" y="34" textAnchor="middle">03. Фармакобезопасность</text>
+              <text x="836" y="34" textAnchor="middle">04. Защита, утилиты и R&amp;D</text>
             </g>
 
             <g stroke="#E2E8F0" strokeWidth="1">
-              <line x1="250" y1="48" x2="250" y2="294" />
-              <line x1="510" y1="48" x2="510" y2="294" />
-              <line x1="734" y1="48" x2="734" y2="294" />
+              <line x1="247" y1="48" x2="247" y2="312" />
+              <line x1="501" y1="48" x2="501" y2="312" />
+              <line x1="723" y1="48" x2="723" y2="312" />
             </g>
 
             {EDGES.map((edge) => {
@@ -67,10 +71,11 @@ export function EcosystemMap({ projects, onOpenProjectSlide }: EcosystemMapProps
               if (!from || !to) return null;
 
               const isHighlighted = edge.from === selectedId || edge.to === selectedId;
-              const startX = edge.from === 'anfisa-qc' && edge.to === 'evogen-analytics' ? from.x + from.w / 2 : from.x + from.w;
-              const startY = edge.from === 'anfisa-qc' && edge.to === 'evogen-analytics' ? from.y + from.h : from.y + from.h / 2;
-              const endX = edge.from === 'anfisa-qc' && edge.to === 'evogen-analytics' ? to.x + to.w / 2 : to.x;
-              const endY = edge.from === 'anfisa-qc' && edge.to === 'evogen-analytics' ? to.y : to.y + to.h / 2;
+              const isVertical = edge.from === 'anfisa-qc' && edge.to === 'qms-as-rue';
+              const startX = isVertical ? from.x + from.w / 2 : from.x + from.w;
+              const startY = isVertical ? from.y + from.h : from.y + from.h / 2;
+              const endX = isVertical ? to.x + to.w / 2 : to.x;
+              const endY = isVertical ? to.y : to.y + to.h / 2;
 
               const midX = (startX + endX) / 2;
               const pathD =

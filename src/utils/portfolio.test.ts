@@ -14,33 +14,36 @@ import {
   validateRepoUrl,
 } from './portfolio';
 
-test('buildSlides produces 12 sequential slides covering all 7 projects', () => {
+test('buildSlides produces 14 sequential slides covering all 9 projects', () => {
   const slides = buildSlides(INITIAL_PROJECTS);
-  assert.equal(slides.length, 12);
+  assert.equal(slides.length, 14);
   slides.forEach((slide, idx) => {
     assert.equal(slide.index, idx);
   });
   const projectSlides = slides.filter((s) => s.kind === 'project');
-  assert.equal(projectSlides.length, 7);
+  assert.equal(projectSlides.length, 9);
   INITIAL_PROJECTS.forEach((p) => {
     assert.ok(p.repoUrl.startsWith('https://github.com/developer3000S/'));
   });
 });
 
 test('clampSlideIndex bounds out-of-range and NaN indices', () => {
-  assert.equal(clampSlideIndex(-5, 12), 0);
-  assert.equal(clampSlideIndex(42, 12), 11);
-  assert.equal(clampSlideIndex(Number.NaN, 12), 0);
-  assert.equal(clampSlideIndex(3.8, 12), 3);
+  assert.equal(clampSlideIndex(-5, 14), 0);
+  assert.equal(clampSlideIndex(42, 14), 13);
+  assert.equal(clampSlideIndex(Number.NaN, 14), 0);
+  assert.equal(clampSlideIndex(3.8, 14), 3);
   assert.equal(clampSlideIndex(2, 0), 0);
 });
 
 test('filterProjects filters by domain and Cyrillic/Latin search query', () => {
   const ker = filterProjects(INITIAL_PROJECTS, 'quality-audit', '');
-  assert.equal(ker.length, 1);
-  assert.equal(ker[0].id, 'anfisa-qc');
+  assert.deepEqual(
+    ker.map((p) => p.id),
+    ['anfisa-qc', 'qms-as-rue'],
+  );
   assert.equal(ker[0].verificationLevel, 'confirmed');
   assert.ok(ker[0].role.includes('КЭР'));
+  assert.equal(ker[1].verificationLevel, 'confirmed');
 
   const genomics = filterProjects(INITIAL_PROJECTS, 'genomics', '');
   assert.deepEqual(
@@ -54,6 +57,12 @@ test('filterProjects filters by domain and Cyrillic/Latin search query', () => {
   const qwan = filterProjects(INITIAL_PROJECTS, 'computational', 'qwanthorus');
   assert.equal(qwan.length, 1);
   assert.equal(qwan[0].id, 'qwanthorus');
+
+  const deid = filterProjects(INITIAL_PROJECTS, 'automation', 'обезличиван');
+  assert.deepEqual(
+    deid.map((p) => p.id),
+    ['medical-free-data'],
+  );
 });
 
 test('sortProjects sorts deterministically by priority and verificationLevel', () => {
@@ -70,11 +79,11 @@ test('sortProjects sorts deterministically by priority and verificationLevel', (
 
 test('computePortfolioStats computes accurate transparent breakdown', () => {
   const stats = computePortfolioStats(INITIAL_PROJECTS);
-  assert.equal(stats.total, 7);
-  assert.equal(stats.confirmed, 7);
+  assert.equal(stats.total, 9);
+  assert.equal(stats.confirmed, 9);
   assert.equal(stats.partial, 0);
   assert.equal(stats.hypothesis, 0);
-  assert.equal(stats.priorityOne, 4);
+  assert.equal(stats.priorityOne, 6);
   assert.equal(stats.readinessPercent, 100);
 
   const downgraded = INITIAL_PROJECTS.map((p) =>
@@ -83,9 +92,9 @@ test('computePortfolioStats computes accurate transparent breakdown', () => {
       : p,
   );
   const downgradedStats = computePortfolioStats(downgraded);
-  assert.equal(downgradedStats.confirmed, 6);
+  assert.equal(downgradedStats.confirmed, 8);
   assert.equal(downgradedStats.partial, 1);
-  assert.equal(downgradedStats.readinessPercent, 93);
+  assert.equal(downgradedStats.readinessPercent, 94);
 });
 
 test('validateRepoUrl accepts empty or http(s) URLs and rejects invalid ones', () => {

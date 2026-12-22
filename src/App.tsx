@@ -230,9 +230,11 @@ export default function App() {
           <div className="px-4 pb-8 pt-6 md:px-8 md:pb-8 md:pt-6">
             {currentSlide.kind === 'cover' && (
               <SlideCover
+                projects={projects}
                 stats={stats}
                 onStart={() => goToSlide(1)}
                 onOpenOverview={() => setActiveView('overview')}
+                onOpenProject={openProjectSlide}
               />
             )}
 
