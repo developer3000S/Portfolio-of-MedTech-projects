@@ -8,6 +8,7 @@ IMAGE_NAME="${IMAGE_NAME:-medtech-portfolio}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
 CONTAINER_NAME="${CONTAINER_NAME:-medtech-portfolio}"
 PORT="${PORT:-8080}"
+ENV_FILE="${ENV_FILE:-.env}"
 CONTAINER_PORT="8080"
 
 BUILD_ONLY=false
@@ -30,6 +31,7 @@ usage() {
   IMAGE_TAG       Тег образа       (по умолчанию: ${IMAGE_TAG})
   CONTAINER_NAME  Имя контейнера   (по умолчанию: ${CONTAINER_NAME})
   PORT            Порт на хосте    (по умолчанию: ${PORT})
+  ENV_FILE        Путь к .env      (по умолчанию: ${ENV_FILE})
 EOF
 }
 
@@ -113,12 +115,23 @@ if docker ps -a --format '{{.Names}}' | grep -Fxq "$CONTAINER_NAME"; then
   docker rm -f "$CONTAINER_NAME" >/dev/null
 fi
 
+RUN_ARGS=(
+  -d
+  --name "$CONTAINER_NAME"
+  --restart unless-stopped
+  -p "${PORT}:${CONTAINER_PORT}"
+  -e "PORT=${CONTAINER_PORT}"
+)
+
+if [[ -f "$ENV_FILE" ]]; then
+  echo "==> Подключение переменных окружения из '${ENV_FILE}'..."
+  RUN_ARGS+=(--env-file "$ENV_FILE")
+else
+  echo "Предупреждение: файл '${ENV_FILE}' не найден. Вход администратора будет недоступен, пока не заданы ADMIN_EMAIL и ADMIN_PASSWORD." >&2
+fi
+
 echo "==> Запуск контейнера '${CONTAINER_NAME}' на порту ${PORT}..."
-docker run -d \
-  --name "$CONTAINER_NAME" \
-  --restart unless-stopped \
-  -p "${PORT}:${CONTAINER_PORT}" \
-  "$FULL_IMAGE" >/dev/null
+docker run "${RUN_ARGS[@]}" "$FULL_IMAGE" >/dev/null
 
 HEALTH_URL="http://127.0.0.1:${PORT}/healthz"
 READY=false

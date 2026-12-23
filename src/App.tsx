@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
+import { AdminLoginModal } from './components/AdminLoginModal';
 import { OverviewGrid } from './components/OverviewGrid';
 import { ProjectEditModal } from './components/ProjectEditModal';
 import { SlideComparison } from './components/SlideComparison';
@@ -42,13 +43,19 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
+  const [isExportingPptx, setIsExportingPptx] = useState<boolean>(false);
+
+  const isAdmin = Boolean(adminToken);
 
   const slides = useMemo(() => buildSlides(projects), [projects]);
   const stats = useMemo(() => computePortfolioStats(projects), [projects]);
   const currentSlide = slides[clampSlideIndex(activeSlideIndex, slides.length)];
   const editingProject = useMemo(
-    () => projects.find((p) => p.id === editingProjectId) ?? null,
-    [projects, editingProjectId],
+    () => (isAdmin ? (projects.find((p) => p.id === editingProjectId) ?? null) : null),
+    [projects, editingProjectId, isAdmin],
   );
 
   useEffect(() => {
@@ -113,7 +120,7 @@ export default function App() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (editingProjectId || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      if (editingProjectId || loginModalOpen || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         return;
       }
       if (activeView === 'slides') {
@@ -131,13 +138,78 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeView, editingProjectId, handleNext, handlePrev]);
+  }, [activeView, editingProjectId, loginModalOpen, handleNext, handlePrev]);
 
   function handleSaveProject(projectId: string, patch: Partial<ProjectRecord>) {
+    if (!isAdmin) return;
     setProjects((prev) =>
       prev.map((item) => (item.id === projectId ? { ...item, ...patch, isUserEdited: true } : item)),
     );
     setNotice('Изменения сохранены локально');
+  }
+
+  function handleLoginSuccess(token: string, email: string) {
+    setAdminToken(token);
+    setAdminEmail(email);
+    setLoginModalOpen(false);
+    setNotice('Вы вошли как администратор');
+  }
+
+  async function handleLogout() {
+    const token = adminToken;
+    setAdminToken(null);
+    setAdminEmail(null);
+    setEditingProjectId(null);
+    if (token) {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+    setNotice('Сеанс администратора завершён');
+  }
+
+  async function handleExportPptx() {
+    if (!adminToken || isExportingPptx) return;
+    setIsExportingPptx(true);
+    try {
+      const response = await fetch('/api/export/pptx', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ projects }),
+      });
+
+      if (response.status === 401) {
+        setAdminToken(null);
+        setAdminEmail(null);
+        setEditingProjectId(null);
+        setLoginModalOpen(true);
+        setNotice('Сессия истекла — войдите снова');
+        return;
+      }
+
+      if (!response.ok) {
+        const errPayload = (await response.json().catch(() => null)) as { error?: string } | null;
+        setNotice(errPayload?.error ?? 'Ошибка формирования PPTX');
+        return;
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'medtech-portfolio-presentation.pptx';
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setNotice('Презентация PPTX скачана');
+    } catch {
+      setNotice('Не удалось связаться с сервером для экспорта');
+    } finally {
+      setIsExportingPptx(false);
+    }
   }
 
   function handleExportJson() {
@@ -184,6 +256,10 @@ export default function App() {
         onSelectView={setActiveView}
         isFullscreen={isFullscreen}
         onToggleFullscreen={handleToggleFullscreen}
+        isAdmin={isAdmin}
+        adminEmail={adminEmail}
+        onOpenLogin={() => setLoginModalOpen(true)}
+        onLogout={handleLogout}
       />
 
       {notice && (
@@ -250,7 +326,12 @@ export default function App() {
                   project={project}
                   allProjects={projects}
                   slideNumber={`Слайд ${formattedCounter}`}
-                  onEdit={(proj) => setEditingProjectId(proj.id)}
+                  isAdmin={isAdmin}
+                  isExportingPptx={isExportingPptx}
+                  onEdit={(proj) => {
+                    if (isAdmin) setEditingProjectId(proj.id);
+                  }}
+                  onExportPptx={handleExportPptx}
                   onJumpToProject={openProjectSlide}
                 />
               );
@@ -342,6 +423,12 @@ export default function App() {
         project={editingProject}
         onClose={() => setEditingProjectId(null)}
         onSave={handleSaveProject}
+      />
+
+      <AdminLoginModal
+        isOpen={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
       />
     </div>
   );

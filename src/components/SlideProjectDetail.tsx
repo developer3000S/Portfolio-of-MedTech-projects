@@ -1,4 +1,4 @@
-import { ArrowUpRight, Pencil } from 'lucide-react';
+import { ArrowUpRight, Download, Loader2, Pencil } from 'lucide-react';
 import {
   DOMAIN_LABELS,
   PRIORITY_LABELS,
@@ -14,7 +14,10 @@ interface SlideProjectDetailProps {
   project: ProjectRecord;
   allProjects: ProjectRecord[];
   slideNumber: string;
+  isAdmin: boolean;
+  isExportingPptx: boolean;
   onEdit: (project: ProjectRecord) => void;
+  onExportPptx: () => void;
   onJumpToProject: (projectId: string) => void;
 }
 
@@ -22,7 +25,10 @@ export function SlideProjectDetail({
   project,
   allProjects,
   slideNumber,
+  isAdmin,
+  isExportingPptx,
   onEdit,
+  onExportPptx,
   onJumpToProject,
 }: SlideProjectDetailProps) {
   const statusColor =
@@ -74,27 +80,42 @@ export function SlideProjectDetail({
           <p className="mt-2 text-base leading-relaxed text-[#3F4B5F]">{project.role}</p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C4CDD9] bg-white px-4 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A]"
+        {isAdmin && (
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C4CDD9] bg-white px-4 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A]"
+              >
+                Репозиторий
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={onExportPptx}
+              disabled={isExportingPptx}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#1D4ED8]/40 bg-white px-4 py-2 text-xs font-medium text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Репозиторий
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={() => onEdit(project)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            Редактировать данные
-          </button>
-        </div>
+              {isExportingPptx ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {isExportingPptx ? 'Экспорт...' : 'Экспорт'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onEdit(project)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              Редактировать данные
+            </button>
+          </div>
+        )}
       </div>
 
       {gallery && (

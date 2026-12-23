@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Maximize2, Menu, Minimize2, X } from 'lucide-react';
+import { Lock, LogOut, Maximize2, Menu, Minimize2, X } from 'lucide-react';
 import { PresentationView } from '../types';
 
 interface TopBarProps {
@@ -7,6 +7,10 @@ interface TopBarProps {
   onSelectView: (view: PresentationView) => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  isAdmin: boolean;
+  adminEmail: string | null;
+  onOpenLogin: () => void;
+  onLogout: () => void;
 }
 
 const NAV_ITEMS: { id: PresentationView; label: string }[] = [
@@ -21,6 +25,10 @@ export function TopBar({
   onSelectView,
   isFullscreen,
   onToggleFullscreen,
+  isAdmin,
+  adminEmail,
+  onOpenLogin,
+  onLogout,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -70,7 +78,35 @@ export function TopBar({
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
+          {isAdmin ? (
+            <>
+              <span
+                title={adminEmail ?? 'Администратор'}
+                className="max-w-[180px] truncate font-mono text-[11px] font-medium text-[#0F766E]"
+              >
+                {adminEmail ?? 'Админ'}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C4CDD9] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A]"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                Выйти
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C4CDD9] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A]"
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              Вход
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleFullscreen}
@@ -118,7 +154,7 @@ export function TopBar({
                 type="button"
                 onClick={() => handleNav(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-[44px] items-center justify-between border-b border-[#F0F3F7] text-left text-sm font-medium last:border-b-0 ${
+                className={`flex min-h-[44px] items-center justify-between border-b border-[#F0F3F7] text-left text-sm font-medium ${
                   isActive ? 'text-[#1D4ED8]' : 'text-[#0F172A]'
                 }`}
               >
@@ -127,6 +163,31 @@ export function TopBar({
               </button>
             );
           })}
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onLogout();
+              }}
+              className="flex min-h-[44px] items-center justify-between text-left text-sm font-medium text-[#0F766E]"
+            >
+              <span>Выйти ({adminEmail ?? 'Админ'})</span>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenLogin();
+              }}
+              className="flex min-h-[44px] items-center justify-between text-left text-sm font-medium text-[#0F172A]"
+            >
+              <span>Вход администратора</span>
+              <Lock className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </nav>
       )}
     </header>
