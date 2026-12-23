@@ -126,6 +126,9 @@ RUN_ARGS=(
 if [[ -f "$ENV_FILE" ]]; then
   echo "==> Подключение переменных окружения из '${ENV_FILE}'..."
   RUN_ARGS+=(--env-file "$ENV_FILE")
+  if ! grep -Eq '^[[:space:]]*ADMIN_EMAIL=.+' "$ENV_FILE" || ! grep -Eq '^[[:space:]]*ADMIN_PASSWORD=.+' "$ENV_FILE"; then
+    echo "Предупреждение: в '${ENV_FILE}' не заполнены ADMIN_EMAIL или ADMIN_PASSWORD." >&2
+  fi
 else
   echo "Предупреждение: файл '${ENV_FILE}' не найден. Вход администратора будет недоступен, пока не заданы ADMIN_EMAIL и ADMIN_PASSWORD." >&2
 fi
@@ -160,6 +163,17 @@ if [[ "$READY" != true ]]; then
   echo "Последние логи контейнера:" >&2
   docker logs --tail 25 "$CONTAINER_NAME" >&2 || true
   exit 1
+fi
+
+if command -v curl >/dev/null 2>&1; then
+  LOGIN_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:${PORT}/api/auth/login" || echo "000")"
+  if [[ "$LOGIN_STATUS" == "404" || "$LOGIN_STATUS" == "405" ]]; then
+    echo "Ошибка: /api/auth/login вернул HTTP ${LOGIN_STATUS} (возможно, запущен старый Nginx-образ)." >&2
+    echo "Пересоберите образ: ./build.sh --no-cache" >&2
+    exit 1
+  elif [[ "$LOGIN_STATUS" == "503" ]]; then
+    echo "Предупреждение: сервер запущен, но ADMIN_EMAIL / ADMIN_PASSWORD не переданы (HTTP 503). Проверьте файл '${ENV_FILE}'." >&2
+  fi
 fi
 
 echo "==> Развертывание завершено!"

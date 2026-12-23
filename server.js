@@ -17,9 +17,16 @@ function safeStringEqual(a, b) {
   const hashB = digestSecret(b);
   return crypto.timingSafeEqual(hashA, hashB);
 }
+function normalizeEnvValue(raw) {
+  const withoutCr = (raw ?? "").replace(/\r$/, "");
+  if (withoutCr.length >= 2 && (withoutCr.startsWith('"') && withoutCr.endsWith('"') || withoutCr.startsWith("'") && withoutCr.endsWith("'"))) {
+    return withoutCr.slice(1, -1);
+  }
+  return withoutCr;
+}
 function getConfiguredAdminCredentials(env = process.env) {
-  const email = (env.ADMIN_EMAIL ?? "").trim();
-  const password = env.ADMIN_PASSWORD ?? "";
+  const email = normalizeEnvValue(env.ADMIN_EMAIL).trim();
+  const password = normalizeEnvValue(env.ADMIN_PASSWORD);
   if (!email || !password) {
     return null;
   }
@@ -1970,12 +1977,22 @@ async function generatePortfolioPptxBuffer(projects = INITIAL_PROJECTS, workspac
 var app = express();
 var workspaceRoot = process.cwd();
 var isProd = process.env.NODE_ENV === "production";
-var port = Number(process.env.PORT ?? 3e3);
+var parsedPort = Number(process.env.PORT);
+var port = Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 3e3;
 var sessionStore = new AdminSessionStore();
 var rateLimiter = new LoginRateLimiter();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
+app.use((err, req, res, next) => {
+  if (err && typeof err === "object" && "status" in err && err.status === 400) {
+    if (req.path.startsWith("/api/")) {
+      res.status(400).json({ error: "\u041D\u0435\u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u0439 JSON-\u0437\u0430\u043F\u0440\u043E\u0441." });
+      return;
+    }
+  }
+  next(err);
+});
 function requireAdmin(req, res, next) {
   const token = extractBearerToken(req.headers.authorization);
   const session = sessionStore.verify(token);
@@ -2057,6 +2074,13 @@ app.post("/api/export/pptx", requireAdmin, async (req, res) => {
     console.error("PPTX export error:", err instanceof Error ? err.message : "unknown");
     res.status(500).json({ error: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u0444\u043E\u0440\u043C\u0438\u0440\u043E\u0432\u0430\u0442\u044C PPTX-\u043F\u0440\u0435\u0437\u0435\u043D\u0442\u0430\u0446\u0438\u044E." });
   }
+});
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "\u041C\u0430\u0440\u0448\u0440\u0443\u0442 API \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D." });
+});
+app.use("/api", (err, _req, res, _next) => {
+  console.error("API error:", err instanceof Error ? err.message : "unknown");
+  res.status(500).json({ error: "\u0412\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u044F\u044F \u043E\u0448\u0438\u0431\u043A\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0430." });
 });
 function mountImgStatic() {
   const primaryImgRoot = path2.resolve(workspaceRoot, "img");

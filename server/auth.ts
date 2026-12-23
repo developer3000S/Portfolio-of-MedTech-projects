@@ -25,11 +25,23 @@ export function safeStringEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+function normalizeEnvValue(raw: string | undefined): string {
+  const withoutCr = (raw ?? '').replace(/\r$/, '');
+  if (
+    withoutCr.length >= 2 &&
+    ((withoutCr.startsWith('"') && withoutCr.endsWith('"')) ||
+      (withoutCr.startsWith("'") && withoutCr.endsWith("'")))
+  ) {
+    return withoutCr.slice(1, -1);
+  }
+  return withoutCr;
+}
+
 export function getConfiguredAdminCredentials(
   env: NodeJS.ProcessEnv = process.env,
 ): AdminCredentials | null {
-  const email = (env.ADMIN_EMAIL ?? '').trim();
-  const password = env.ADMIN_PASSWORD ?? '';
+  const email = normalizeEnvValue(env.ADMIN_EMAIL).trim();
+  const password = normalizeEnvValue(env.ADMIN_PASSWORD);
   if (!email || !password) {
     return null;
   }

@@ -66,7 +66,21 @@ export function AdminLoginModal({
         | null;
 
       if (!response.ok || !payload?.token) {
-        setError(payload?.error ?? 'Не удалось выполнить вход.');
+        if (payload?.error) {
+          setError(payload.error);
+        } else if (response.status === 405) {
+          setError(
+            'Сервер не поддерживает API входа (HTTP 405). Похоже, запущен старый Nginx-образ — пересоберите контейнер командой ./build.sh --no-cache.',
+          );
+        } else if (response.status === 404) {
+          setError(
+            'Маршрут входа /api/auth/login не найден (HTTP 404). Проверьте, что контейнер собран из актуального Dockerfile (Node.js server.js).',
+          );
+        } else {
+          setError(
+            `Не удалось выполнить вход (HTTP ${response.status}). Проверьте логи контейнера: ./build.sh --logs.`,
+          );
+        }
         return;
       }
 

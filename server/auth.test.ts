@@ -16,6 +16,14 @@ test('getConfiguredAdminCredentials returns null when email or password is missi
     getConfiguredAdminCredentials({ ADMIN_EMAIL: ' admin@example.com ', ADMIN_PASSWORD: 'pw' }),
     { email: 'admin@example.com', password: 'pw' },
   );
+  assert.deepEqual(
+    getConfiguredAdminCredentials({ ADMIN_EMAIL: '"admin@example.com"\r', ADMIN_PASSWORD: '"pw-123"\r' }),
+    { email: 'admin@example.com', password: 'pw-123' },
+  );
+  assert.deepEqual(
+    getConfiguredAdminCredentials({ ADMIN_EMAIL: "'admin@example.com'", ADMIN_PASSWORD: "'pw-123'" }),
+    { email: 'admin@example.com', password: 'pw-123' },
+  );
 });
 
 test('verifyAdminCredentials checks case-insensitive email and exact password', () => {

@@ -16,7 +16,8 @@ import { mergeSavedProjects } from './src/utils/portfolio';
 const app = express();
 const workspaceRoot = process.cwd();
 const isProd = process.env.NODE_ENV === 'production';
-const port = Number(process.env.PORT ?? 3000);
+const parsedPort = Number(process.env.PORT);
+const port = Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 3000;
 
 const sessionStore = new AdminSessionStore();
 const rateLimiter = new LoginRateLimiter();
@@ -24,6 +25,15 @@ const rateLimiter = new LoginRateLimiter();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  if (err && typeof err === 'object' && 'status' in err && (err as { status?: number }).status === 400) {
+    if (req.path.startsWith('/api/')) {
+      res.status(400).json({ error: 'Некорректный JSON-запрос.' });
+      return;
+    }
+  }
+  next(err);
+});
 
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   const token = extractBearerToken(req.headers.authorization);
@@ -116,6 +126,15 @@ app.post('/api/export/pptx', requireAdmin, async (req: Request, res: Response) =
     console.error('PPTX export error:', err instanceof Error ? err.message : 'unknown');
     res.status(500).json({ error: 'Не удалось сформировать PPTX-презентацию.' });
   }
+});
+
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Маршрут API не найден.' });
+});
+
+app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('API error:', err instanceof Error ? err.message : 'unknown');
+  res.status(500).json({ error: 'Внутренняя ошибка сервера.' });
 });
 
 // Safe static /img serving (blocks .DS_Store, ._* and path traversal)
