@@ -9,15 +9,15 @@ interface EcosystemMapProps {
 }
 
 const NODE_POSITIONS: Record<string, { x: number; y: number; w: number; h: number }> = {
-  'anfisa-qc': { x: 40, y: 58, w: 172, h: 64 },
-  'qms-as-rue': { x: 40, y: 148, w: 172, h: 64 },
-  'evogen-analytics': { x: 40, y: 238, w: 172, h: 64 },
+  'anfisa-qc': { x: 40, y: 92, w: 172, h: 64 },
+  'qms-as-rue': { x: 40, y: 204, w: 172, h: 64 },
   'anfisa-medical-assistant': { x: 282, y: 92, w: 184, h: 64 },
   'medassist-ai': { x: 282, y: 204, w: 184, h: 64 },
-  drugchecker: { x: 536, y: 148, w: 158, h: 64 },
-  'medical-free-data': { x: 752, y: 58, w: 168, h: 64 },
-  'form-filling-tool': { x: 752, y: 148, w: 168, h: 64 },
-  qwanthorus: { x: 752, y: 238, w: 168, h: 64 },
+  drugchecker: { x: 530, y: 58, w: 170, h: 64 },
+  'evogen-analytics': { x: 530, y: 148, w: 170, h: 64 },
+  qwanthorus: { x: 530, y: 238, w: 170, h: 64 },
+  'medical-free-data': { x: 752, y: 92, w: 168, h: 64 },
+  'form-filling-tool': { x: 752, y: 204, w: 168, h: 64 },
 };
 
 const EDGES: { from: string; to: string; label?: string; dashed?: boolean }[] = [
@@ -53,10 +53,10 @@ export function EcosystemMap({ projects, onOpenProjectSlide }: EcosystemMapProps
             aria-label="Архитектурная карта девяти проектов портфеля"
           >
             <g className="text-[10px]" fontFamily="IBM Plex Mono" fill="#64748B">
-              <text x="126" y="34" textAnchor="middle">01. Экспертиза и аналитика</text>
+              <text x="126" y="34" textAnchor="middle">01. Экспертиза и КЭР</text>
               <text x="374" y="34" textAnchor="middle">02. Клинический ИИ</text>
-              <text x="615" y="34" textAnchor="middle">03. Фармакобезопасность</text>
-              <text x="836" y="34" textAnchor="middle">04. Защита, утилиты и R&amp;D</text>
+              <text x="615" y="34" textAnchor="middle">03. Фармакобезопасность и R&amp;D</text>
+              <text x="836" y="34" textAnchor="middle">04. Защита и автоматизация</text>
             </g>
 
             <g stroke="#E2E8F0" strokeWidth="1">
@@ -71,7 +71,7 @@ export function EcosystemMap({ projects, onOpenProjectSlide }: EcosystemMapProps
               if (!from || !to) return null;
 
               const isHighlighted = edge.from === selectedId || edge.to === selectedId;
-              const isVertical = edge.from === 'anfisa-qc' && edge.to === 'qms-as-rue';
+              const isVertical = from.x === to.x;
               const startX = isVertical ? from.x + from.w / 2 : from.x + from.w;
               const startY = isVertical ? from.y + from.h : from.y + from.h / 2;
               const endX = isVertical ? to.x + to.w / 2 : to.x;
@@ -81,7 +81,9 @@ export function EcosystemMap({ projects, onOpenProjectSlide }: EcosystemMapProps
               const pathD =
                 startX === endX
                   ? `M ${startX} ${startY} L ${endX} ${endY}`
-                  : `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+                  : edge.from === 'anfisa-medical-assistant' && edge.to === 'form-filling-tool'
+                    ? `M ${startX} ${startY} C ${startX + 44} ${startY}, ${startX + 26} 314, 615 314 C 718 314, ${endX - 42} ${endY}, ${endX} ${endY}`
+                    : `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
 
               return (
                 <path

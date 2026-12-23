@@ -26,9 +26,9 @@ export function SlideEcosystem({ projects, onOpenProject }: SlideEcosystemProps)
       <div className="grid grid-cols-1 gap-5 border-t border-[#DCE2EA] pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="font-mono text-xs text-[#1D4ED8]">Слой 01</p>
-          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Экспертиза КЭР и аналитика</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Экспертиза КЭР и качество</h3>
           <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-            ANFISA-QC (КИЛИ/ВК), QMS-AS-RUE (АС РНС, SLA, RCA/CAPA) и EvoGen-Analytics (Evo 2, NGL.js, ВОЗ/HHS).
+            ANFISA-QC (КИЛИ/ВК) и QMS-AS-RUE (АС РНС, SLA, RCA/CAPA).
           </p>
         </div>
         <div>
@@ -40,16 +40,16 @@ export function SlideEcosystem({ projects, onOpenProject }: SlideEcosystemProps)
         </div>
         <div>
           <p className="font-mono text-xs text-[#1D4ED8]">Слой 03</p>
-          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Фармакобезопасность</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Фармакобезопасность и R&amp;D</h3>
           <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-            DrugChecker (подтверждён: RxNorm/ATC, Beers 2023, КК, CYP450/D3.js, What-If и Gemini).
+            DrugChecker (RxNorm/ATC, Beers 2023, CYP450), EvoGen-Analytics (Evo 2, NGL.js, ВОЗ/HHS) и Qwanthorus (МГУ, Three.js).
           </p>
         </div>
         <div>
           <p className="font-mono text-xs text-[#1D4ED8]">Слой 04</p>
-          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Защита, утилиты и R&amp;D</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">Защита и автоматизация</h3>
           <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-            MedicalFreeData (152/323-ФЗ, OCR, AES-256-GCM), Qwanthorus (МГУ, Three.js) и Form-Filling-Tool- (Заполняшка ЦРБ, Squid).
+            MedicalFreeData (152/323-ФЗ, OCR, AES-256-GCM) и Form-Filling-Tool- (Заполняшка ЦРБ, Squid).
           </p>
         </div>
       </div>
